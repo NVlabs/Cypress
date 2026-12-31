@@ -46,7 +46,8 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
 include(cmake/TorchExtension.cmake)
 
-set(CMAKE_CXX_STANDARD 14)
+# torch >= 2.x headers need C++17 (nvcc 12.x accepts it)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # without this, clang will complain about linking 
@@ -117,7 +118,13 @@ if (CUDA_FOUND)
   endif(NOT CUDA_ARCH_LIST)
 
   # for cuda_add_library
-  cuda_select_nvcc_arch_flags(CUDA_ARCH_FLAGS ${CUDA_ARCH_LIST})
+  # an explicit -DCUDA_GENCODE="-gencode;arch=compute_120,code=sm_120" bypasses
+  # cuda_select_nvcc_arch_flags, whose table (CMake 3.22) does not know two-digit architectures (Blackwell sm_120)
+  if (CUDA_GENCODE)
+    set(CUDA_ARCH_FLAGS ${CUDA_GENCODE})
+  else()
+    cuda_select_nvcc_arch_flags(CUDA_ARCH_FLAGS ${CUDA_ARCH_LIST})
+  endif()
   message(STATUS "CUDA_ARCH_FLAGS: ${CUDA_ARCH_FLAGS}")
   list(APPEND CUDA_NVCC_FLAGS ${CUDA_ARCH_FLAGS} --compiler-options;-fPIC)
 endif(CUDA_FOUND)
