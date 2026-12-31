@@ -396,7 +396,9 @@ class NonLinearPlace(BasicPlace.BasicPlace):
                             % (model.macro_overlap_weight.data)
                         )
 
-                    optimizer.zero_grad()
+                    # torch >= 2.0 zero_grad() defaults to set_to_none=True; the Nesterov
+                    # optimizer's step() skips a parameter whose .grad is None, so nothing is ever stepped (IndexError on obj_k_1)
+                    optimizer.zero_grad(set_to_none=False)
 
                     update_orient_cond = (
                         iteration >= 500 and iteration % 100 == 0
