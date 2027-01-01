@@ -26,7 +26,18 @@
 
 #endif
 
-#if TORCH_MAJOR_VERSION > 1 || (TORCH_MAJOR_VERSION == 1 && TORCH_MINOR_VERSION >= 8)
+#if TORCH_MAJOR_VERSION > 1 || (TORCH_MAJOR_VERSION == 1 && TORCH_MINOR_VERSION >= 13)
+
+// torch >= 1.13 has no AT_PRIVATE_CASE_TYPE(NAME, enum_type, type, ...) (its replacement
+// AT_PRIVATE_CASE_TYPE_USING_HINT expects AT_DISPATCH_SWITCH's at_dispatch_name), so the case is spelled out as the old macro did:
+// the lambdas name the type scalar_t
+#define DREAMPLACE_PRIVATE_CASE_TYPE(NAME, enum_type, type, ...) \
+  case enum_type: {                                               \
+    using scalar_t = type;                                        \
+    return __VA_ARGS__();                                         \
+  }
+
+#elif TORCH_MAJOR_VERSION == 1 && TORCH_MINOR_VERSION >= 8
 
 #define DREAMPLACE_PRIVATE_CASE_TYPE(NAME, enum_type, type, ...) \
   AT_PRIVATE_CASE_TYPE(NAME, enum_type, type, __VA_ARGS__)

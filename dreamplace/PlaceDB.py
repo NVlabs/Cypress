@@ -1012,10 +1012,13 @@ class PlaceDB(object):
         self.num_btm_fixed_nodes = len(np.where(self.btm_nodes_idx >= self.num_movable_nodes)[0])
         self.num_top_phy_nodes = self.num_top_movable_nodes + self.num_top_fixed_nodes
         self.num_btm_phy_nodes = self.num_btm_movable_nodes + self.num_btm_fixed_nodes
-        self.top_fixed_nodes_idx = np.where(self.top_nodes_idx >= self.num_movable_nodes)[0]
-        self.btm_fixed_nodes_idx = np.where(self.btm_nodes_idx >= self.num_movable_nodes)[0]
-        self.top_movable_macro_mask = self.movable_macro_mask[self.top_nodes_idx]
-        self.btm_movable_macro_mask = self.movable_macro_mask[self.btm_nodes_idx]
+        # with terminals (fixed parts; Cypress's own benchmarks have none) these must be node
+        # ids of the fixed nodes (get_fixed_node_area indexes node_x with them) and the movable masks must be indexed with
+        # movable node ids only (movable_macro_mask has num_movable_nodes entries; the unfiltered index raised IndexError)
+        self.top_fixed_nodes_idx = self.top_nodes_idx[self.top_nodes_idx >= self.num_movable_nodes]
+        self.btm_fixed_nodes_idx = self.btm_nodes_idx[self.btm_nodes_idx >= self.num_movable_nodes]
+        self.top_movable_macro_mask = self.movable_macro_mask[self.top_nodes_idx[self.top_nodes_idx < self.num_movable_nodes]]
+        self.btm_movable_macro_mask = self.movable_macro_mask[self.btm_nodes_idx[self.btm_nodes_idx < self.num_movable_nodes]]
 
     def initialize(self, params):
         """
@@ -1485,8 +1488,9 @@ row height = %g, site width = %g
         tt = time.time()
         logging.info("writing to %s" % (pl_file))
         content = "UCLA pl 1.0\n"
-        str_node_names = np.array(self.node_names).astype(np.str)
-        str_node_orient = np.array(self.node_orient).astype(np.str)
+        # np.str was removed in numpy 1.24
+        str_node_names = np.array(self.node_names).astype(str)
+        str_node_orient = np.array(self.node_orient).astype(str)
         for i in range(self.num_movable_nodes):
             content += "\n%s %g %g : %s" % (
                 str_node_names[i],

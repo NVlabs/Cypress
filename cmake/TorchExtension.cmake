@@ -10,6 +10,12 @@ execute_process(COMMAND ${PYTHON_EXECUTABLE} -c
 string(REPLACE "\n" ";" TORCH_OUTPUT_LIST ${TORCH_OUTPUT})
 list(GET TORCH_OUTPUT_LIST 0 TORCH_INSTALL_PREFIX)
 list(GET TORCH_OUTPUT_LIST 1 TORCH_ENABLE_CUDA)
+# the CUDA decision is torch.cuda.is_available() on the BUILD machine, which is 0 inside a
+# docker build / a container started without a GPU even when the torch wheel is a CUDA one; -DTORCH_ENABLE_CUDA_FORCE=1 decides
+if (DEFINED TORCH_ENABLE_CUDA_FORCE)
+  set(TORCH_ENABLE_CUDA ${TORCH_ENABLE_CUDA_FORCE})
+  message(STATUS "TORCH_ENABLE_CUDA forced to ${TORCH_ENABLE_CUDA}")
+endif()
 list(GET TORCH_OUTPUT_LIST 2 TORCH_VERSION)
 string(REPLACE "." ";" TORCH_VERSION_LIST ${TORCH_VERSION})
 list(GET TORCH_VERSION_LIST 0 TORCH_MAJOR_VERSION)

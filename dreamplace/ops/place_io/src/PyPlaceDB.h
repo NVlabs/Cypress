@@ -12,10 +12,13 @@
 #include <pybind11/stl_bind.h>
 #include <pybind11/numpy.h>
 #include <sstream>
+// torch's headers first. Limbo's preprocessor/AssertMsg.h (via PlaceDB.h) defines a macro
+// assert_msg(condition, message) and torch >= 2.x's ATen/core/interned_strings.h lists a symbol of that name: parsed after
+// the macro it is a preprocessor error ("macro assert_msg requires 2 arguments").
+#include "utility/src/torch.h"
 //#include <boost/timer/timer.hpp>
 #include "PlaceDB.h"
 #include "Iterators.h"
-#include "utility/src/torch.h"
 
 DREAMPLACE_BEGIN_NAMESPACE
 
